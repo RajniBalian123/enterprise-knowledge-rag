@@ -47,6 +47,20 @@ class TestQA(unittest.TestCase):
         self.assertTrue(answer.abstained)
         self.assertEqual(answer.citations, [])
 
+    def test_unseen_term_abstains_even_when_rest_is_grounded(self):
+        # Every word except "cryogenic" appears in the corpus, and the
+        # same question without it is answered — so this abstention can
+        # only come from the vocabulary check, not from a low score.
+        question = ("What is the confined space entry procedure "
+                    "for cryogenic welding?")
+        answer = ask(indexed(), question)
+        self.assertTrue(answer.abstained)
+        self.assertEqual(answer.citations, [])
+        self.assertIn("terms that appear in none of them", answer.text)
+        control = ask(indexed(),
+                      "What is the confined space entry procedure?")
+        self.assertFalse(control.abstained)
+
 
 class TestIngestion(unittest.TestCase):
     def test_reingest_adds_nothing(self):
